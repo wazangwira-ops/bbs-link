@@ -19,7 +19,7 @@ window.LINK = {
     ["TikTok", "https://www.tiktok.com/@brandwise.bbs"]
   ],
   // real designs: file name in img/work, client
-  work: [["reco-5", "Reco Refrigeration"], ["beta-4", "Beta Feeds"], ["nails-2", "Gracious Nails"], ["nuka-1", "Nuka Enterprise"], ["datum-3", "Datum Records Solutions"], ["aston-3", "Aston Air"], ["splendid-5", "Splendid Trainers"], ["tamanga-4", "Tamanga"]],
+  work: [["reco-5", "Reco Refrigeration"], ["beta-4", "Beta Feeds"], ["nails-2", "Gracious Nails"], ["datum-3", "Datum Records Solutions"], ["aston-3", "Aston Air"], ["splendid-5", "Splendid Trainers"], ["tamanga-4", "Tamanga"]],
   // client reviews, word for word: review, name, business
   reviews: [
     [

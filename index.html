@@ -101,7 +101,7 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background
   setInterval(() => document.querySelectorAll("img[src]").forEach((i) => { if (i.complete || !near(i)) { i.wait = 0; return; } if ((i.wait = (i.wait || 0) + 1) === 5) { i.wait = 0; again(i); } }), 3000);
   if (document.querySelector(".logo").complete && !document.querySelector(".logo").naturalWidth) again(document.querySelector(".logo")); })();
 </script>
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script>
 (() => {
   const L = window.LINK, $ = (i) => document.getElementById(i), picked = new Set(), all = L.groups.flatMap((g) => g.items);
