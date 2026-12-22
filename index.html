@@ -74,7 +74,7 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background
 </head>
 <body>
 <header><div class="wrap">
-  <img class="logo" src="img/bbs-logo.png" alt="BBS logo">
+  <img class="logo" src="img/bbs-logo-s.png" width="132" height="63" alt="BBS logo">
   <h1 id="name">Brandwise Business Solutions</h1><p class="tag" id="tag"></p><p class="meta" id="meta"></p><div class="now" id="now" hidden></div>
   <div class="quick"><a id="call" href="tel:+260979192773">Call</a><button id="save" type="button">Save contact</button><button id="share" type="button">Share</button></div>
 </div></header>
@@ -92,7 +92,16 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background
 <a class="wa" id="aw" target="_blank" rel="noopener">Continue to WhatsApp</a></div></dialog>
 <dialog id="pic" aria-labelledby="pc"><button class="x" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><img id="pi" alt=""><p id="pc"></p></dialog>
 <noscript><p class="wrap">Message us on WhatsApp: +260 979 192 773</p></noscript>
-<script src="data.js?v=5"></script>
+<script>
+/* weak connections: if a picture fails or stalls, try it again a few times, and again when the phone is back online */
+(() => { const again = (i) => { const u = i.getAttribute("src"); if (!u || (i.tries = (i.tries || 0) + 1) > 6) return; const b = u.split("?")[0]; setTimeout(() => { if ((i.getAttribute("src") || "").split("?")[0] === b && !(i.complete && i.naturalWidth)) i.src = b + "?r=" + Date.now(); }, 700 * i.tries); };
+  addEventListener("error", (e) => { if (e.target instanceof HTMLImageElement) again(e.target); }, true);
+  const near = (i) => { const b = i.getBoundingClientRect(); return b.width && b.top < innerHeight + 300 && b.bottom > -300; };
+  addEventListener("online", () => document.querySelectorAll("img[src]").forEach((i) => { if (!(i.complete && i.naturalWidth)) { i.tries = 0; again(i); } }));
+  setInterval(() => document.querySelectorAll("img[src]").forEach((i) => { if (i.complete || !near(i)) { i.wait = 0; return; } if ((i.wait = (i.wait || 0) + 1) === 5) { i.wait = 0; again(i); } }), 3000);
+  if (document.querySelector(".logo").complete && !document.querySelector(".logo").naturalWidth) again(document.querySelector(".logo")); })();
+</script>
+<script src="data.js?v=6"></script>
 <script>
 (() => {
   const L = window.LINK, $ = (i) => document.getElementById(i), picked = new Set(), all = L.groups.flatMap((g) => g.items);
@@ -107,7 +116,7 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background
   ["an", "ab"].forEach((k) => { $(k).oninput = () => { $("aw").href = wa(orderText()); if ($("an").value.trim()) { $("ae").textContent = ""; $("an").removeAttribute("aria-invalid"); } }; $(k).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("aw").click(); } }; });
   $("aw").onclick = (e) => { if (!$("an").value.trim()) { e.preventDefault(); $("ae").textContent = "Please add your name first."; $("an").setAttribute("aria-invalid", "true"); $("an").focus(); return; } $("aw").href = wa(orderText()); setTimeout(() => $("ask").close(), 300); };
   document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close())); ["ask", "pic"].forEach((k) => ($(k).onclick = (e) => { if (e.target === $(k)) $(k).close(); }));
-  (L.work || []).forEach(([f, n]) => { const b = el("button"), m = el("img"); b.type = "button"; m.src = `img/work/${f}-s.jpg`; m.alt = `Design for ${n}`; m.width = m.height = 148; b.append(m, n); b.onclick = () => { $("pi").src = `img/work/${f}.jpg`; $("pi").alt = `Design for ${n}`; $("pc").textContent = n; $("pic").showModal(); }; $("strip").append(b); });
+  (L.work || []).forEach(([f, n]) => { const b = el("button"), m = el("img"); b.type = "button"; m.src = `img/work/${f}-s.jpg`; m.alt = `Design for ${n}`; m.width = m.height = 148; b.append(m, n); b.onclick = () => { sharp($("pi"), `img/work/${f}-s.jpg`, `img/work/${f}.jpg`); $("pi").alt = `Design for ${n}`; $("pc").textContent = n; $("pic").showModal(); }; $("strip").append(b); });
   (L.reviews || []).forEach(([q, n, k]) => { const f = el("figure", "rev"), c = el("figcaption"); c.append(el("b", "", n), ", " + k); f.append(el("blockquote", "", q), c); $("revs").append(f); });
   // open or closed, always in Lusaka time (UTC+2, no summer time)
   const status = (t) => { const o = L.open, day = 864e5, l = new Date(t + 72e5), iso = (d) => d.toISOString().slice(0, 10), works = (d) => o.days.includes(d.getUTCDay()) && !(L.holidays || []).includes(iso(d)), hm = l.toISOString().slice(11, 16);
@@ -115,9 +124,11 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background
     for (let k = 1; k < 15; k++) { const d = new Date(+l + k * day); if (works(d)) return [false, `Closed now, opens ${k === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getUTCDay()]} at ${o.from}`]; } return [false, "Closed now"]; };
   window.linkStatus = status; const tick = () => { if (!L.open) return; const [on, m] = status(Date.now()), s = el("span", "", m); if (!on) s.append(el("small", "", "You can still leave us a WhatsApp message.")); $("now").className = "now" + (on ? " on" : ""); $("now").replaceChildren(s); $("now").hidden = false; }; tick(); setInterval(tick, 30000);
   const flip = (i) => { picked.has(i) ? picked.delete(i) : picked.add(i); sync(); };
-  let cur; const show = (i) => { cur = i; $("di").src = `img/${i.img}.jpg`; $("dn").textContent = i.name; price($("dp"), i); $("dt").textContent = i.note || ""; $("dh").replaceChildren(...i.has.map((h) => el("li", "", h))); $("dw").href = wa(`Hello BBS, I would like to know more about:\n${line(i)}`); $("da").textContent = picked.has(i) ? "Remove from my order" : "Add to my order"; $("dlg").showModal(); $("dlg").scrollTop = 0; };
+  // show the small picture at once, then swap in the sharp one when it has arrived
+  const sharp = (n, small, big, k = 0) => { if (!k) { n.want = big; n.tries = 0; n.src = small; } const m = new Image(); m.onload = () => { if (n.want === big) n.src = m.src; }; m.onerror = () => { if (n.want === big && k < 4) setTimeout(() => sharp(n, small, big, k + 1), 900 * (k + 1)); }; m.src = k ? `${big}?r=${k}` : big; };
+  let cur; const show = (i) => { cur = i; sharp($("di"), `img/${i.img}-s.jpg`, `img/${i.img}.jpg`); $("dn").textContent = i.name; price($("dp"), i); $("dt").textContent = i.note || ""; $("dh").replaceChildren(...i.has.map((h) => el("li", "", h))); $("dw").href = wa(`Hello BBS, I would like to know more about:\n${line(i)}`); $("da").textContent = picked.has(i) ? "Remove from my order" : "Add to my order"; $("dlg").showModal(); $("dlg").scrollTop = 0; };
   L.groups.forEach((g, k) => { const s = el("section"); s.id = "g" + k; s.append(el("h2", "", g.name));
-    g.items.forEach((i) => { const r = el("div", "item"), o = el("button", "open"), im = el("img"), t = el("span", "txt"), p = el("span", "pr"); o.type = "button"; im.src = `img/${i.img}.jpg`; im.alt = ""; im.width = im.height = 104; im.loading = k ? "lazy" : "eager"; price(p, i); if (i.label) t.append(el("span", "lb", i.label)); t.append(el("span", "nm", i.name), p); if (i.note) t.append(el("span", "nt", i.note)); t.append(el("span", "more", "See what's included")); o.append(im, t); o.onclick = () => show(i); i.btn = el("button", "add"); i.btn.type = "button"; i.btn.setAttribute("aria-label", `Add ${i.name} to my order`); i.btn.onclick = () => flip(i); r.append(o, i.btn); s.append(r); });
+    g.items.forEach((i) => { const r = el("div", "item"), o = el("button", "open"), im = el("img"), t = el("span", "txt"), p = el("span", "pr"); o.type = "button"; im.src = `img/${i.img}-s.jpg`; im.alt = ""; im.width = im.height = 104;  price(p, i); if (i.label) t.append(el("span", "lb", i.label)); t.append(el("span", "nm", i.name), p); if (i.note) t.append(el("span", "nt", i.note)); t.append(el("span", "more", "See what's included")); o.append(im, t); o.onclick = () => show(i); i.btn = el("button", "add"); i.btn.type = "button"; i.btn.setAttribute("aria-label", `Add ${i.name} to my order`); i.btn.onclick = () => flip(i); r.append(o, i.btn); s.append(r); });
     $("list").append(s); });
   [["work", "Our work"], ...L.groups.map((g, k) => ["g" + k, g.name]), ["reviews", "Reviews"], ["about", "About us"]].forEach(([id, n]) => { const a = el("a", "", n); a.href = "#" + id; $("tabs").append(a); });
   [["Area", L.area], ["Hours", L.hours], ["Phone", L.phone], ["Email", L.email]].forEach(([a, b]) => { if (!b) return; const d = el("div"); const v = el("dd", "", b); if (b.includes("@")) { const [x, y] = b.split("@"); v.replaceChildren(x + "@", el("wbr"), y); } d.append(el("dt", "", a), v); $("rows").append(d); });
