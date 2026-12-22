@@ -3,7 +3,7 @@ window.LINK = {
   name: "Brandwise Business Solutions",
   tagline: "Where Innovation Meets Delivery",
   area: "Lusaka, Zambia",
-  hours: "",                       // for example "Mon to Fri, 08:00 to 17:00". Left out of the page while empty.
+  hours: "Mon to Fri, 08:00 to 17:00",   // leave empty to hide
   about: "A Zambian-owned company that helps businesses and professionals look their best, online and offline. Branding, social media, websites and professional writing, from one Lusaka team.",
   whatsapp: "260979192773",
   phone: "+260 979 192 773",
